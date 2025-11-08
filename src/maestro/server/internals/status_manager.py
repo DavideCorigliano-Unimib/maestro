@@ -431,17 +431,23 @@ class StatusManager:
             session.add(execution)
             return execution_id
 
-    def initialize_tasks_for_execution(
-        self, dag_id: str, execution_id: str, tasks: List[Dict[str, str]]
-    ):
-
+    def initialize_tasks_for_execution(self, dag_id: str, execution_id: str, tasks):
         with self.Session.begin() as session:
-            for i, task in enumerate(tasks):
+            for i, item in enumerate(tasks):
+                # Se item è un dizionario, estrai id e type
+                if isinstance(item, dict):
+                    task_id = item.get("id")
+                    task_type = item.get("type")
+                else:
+                    # altrimenti è una stringa semplice (retrocompatibilità)
+                    task_id = item
+                    task_type = None
+
                 task_record = TaskORM(
-                    id=task["id"],
+                    id=task_id,
                     dag_id=dag_id,
                     execution_id=execution_id,
-                    task_type=task.get("type", None),  # 👈 nuova colonna
+                    task_type=task_type,
                     status="pending",
                     insertion_order=i,
                 )
