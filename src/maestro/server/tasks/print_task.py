@@ -31,6 +31,9 @@ class PrintTask(BaseTask):
         if self.delay:
             time.sleep(self.delay)
 
+        logger.debug(f"--- DEBUG: dag_id={getattr(self, 'dag_id', None)} | execution_id={getattr(self, 'execution_id', None)} ---")
+
+
         # 4️⃣ Salvataggio nel database outputs
         try:
             with StatusManager("maestro.db") as sm:

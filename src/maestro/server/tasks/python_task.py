@@ -49,6 +49,8 @@ class PythonTask(BaseTask):
 
             # 6️⃣ salviamo nella tabella outputs
             try:
+                logger.debug(f"--- DEBUG: dag_id={getattr(self, 'dag_id', None)} | execution_id={getattr(self, 'execution_id', None)} ---")
+
                 with StatusManager("maestro.db") as sm:
                     new_output = OutputORM(
                         id=str(uuid.uuid4()),
