@@ -12,6 +12,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import declarative_base, relationship, sessionmaker
 from sqlalchemy.sql import func
 
+from datetime import datetime
+
 Base = declarative_base()
 
 
@@ -69,6 +71,19 @@ class LogORM(Base):
     message = Column(Text)
     timestamp = Column(DateTime, server_default=func.now())
     thread_id = Column(String)
+
+
+class OutputORM(Base):
+    __tablename__ = "outputs"
+
+    id = Column(String, primary_key=True)
+    task_id = Column(String, ForeignKey("tasks.id"), nullable=False)
+    task_type = Column(String, nullable=True)
+    output = Column(Text, nullable=True)
+    timestamp = Column(DateTime, default=datetime.now)
+
+    def __repr__(self):
+        return f"<Output(task_id={self.task_id}, type={self.task_type}, output={self.output[:30]}...)>"
 
 
 def create_db_engine(db_path="maestro.db"):
