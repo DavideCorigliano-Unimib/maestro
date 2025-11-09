@@ -40,6 +40,8 @@ class PrintTask(BaseTask):
                     task_type=self.__class__.__name__,
                     output=output_text,
                     timestamp=datetime.now(),
+                    dag_id=self.dag_id,              # 👈 nuovo campo
+                    execution_id=self.execution_id,  # 👈 nuovo campo
                 )
                 sm.session.add(new_output)
                 sm.session.commit()

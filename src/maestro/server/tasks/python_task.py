@@ -30,10 +30,8 @@ class PythonTask(BaseTask):
             with redirect_stdout(buffer):
                 # 3️⃣ decidiamo cosa eseguire
                 if self.code:
-                    # codice inline: eseguilo così com'è
                     exec(self.code, {})
                 elif self.script_path:
-                    # codice da file: leggilo e poi eseguilo
                     with open(self.script_path, "r") as f:
                         code = f.read()
                     exec(code, {})
@@ -58,6 +56,8 @@ class PythonTask(BaseTask):
                         task_type=self.__class__.__name__,
                         output=output_text or "(no output)",
                         timestamp=datetime.now(),
+                        dag_id=self.dag_id,              # 👈 nuovo campo
+                        execution_id=self.execution_id,  # 👈 nuovo campo
                     )
                     sm.session.add(new_output)
                     sm.session.commit()
