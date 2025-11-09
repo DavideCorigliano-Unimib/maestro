@@ -137,7 +137,16 @@ async def create_dag(request: DAGCreateRequest, orchestrator: Orchestrator = Dep
             sm.create_dag_execution_with_status(dag_id, execution_id, "created")
             # Initialize all tasks with pending status
             task_ids = list(dag.tasks.keys())
-            sm.initialize_tasks_for_execution(dag_id, execution_id, task_ids)
+
+            # vecchia riga sostituita
+            # sm.initialize_tasks_for_execution(dag_id, execution_id, task_ids)
+
+            # NUOVA RIGA - Costruisci la lista di dict con id e type
+            tasks_info = [
+                {"id": t.task_id, "type": t.__class__.__name__}
+                for t in dag.tasks.values()
+            ]
+            sm.initialize_tasks_for_execution(dag_id, execution_id, tasks_info)
 
         return DAGCreateResponse(
             dag_id=dag.dag_id,
