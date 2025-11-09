@@ -77,8 +77,16 @@ class OutputORM(Base):
     __tablename__ = "outputs"
 
     id = Column(String, primary_key=True)
+
+    # riferimenti alla task
     task_id = Column(String, ForeignKey("tasks.id"), nullable=False)
     task_type = Column(String, nullable=True)
+
+    # 👇 nuove colonne
+    dag_id = Column(String, nullable=True)
+    execution_id = Column(String, nullable=True)
+
+    # contenuto
     output = Column(Text, nullable=True)
     timestamp = Column(DateTime, default=datetime.now)
 
