@@ -702,6 +702,35 @@ class StatusManager:
                 for log in logs
             ]
 
+
+    def get_task_outputs(self, dag_id: str, execution_id: Optional[str] = None) -> List[Dict[str, Any]]:
+        """
+        Return all task outputs for a given DAG and optional execution ID,
+        ordered by timestamp (ascending).
+        """
+        from .models import OutputORM, TaskORM  # import locale per evitare cicli
+
+        with self.Session() as session:
+            query = session.query(OutputORM).join(
+                TaskORM, TaskORM.id == OutputORM.task_id
+            ).filter(TaskORM.dag_id == dag_id)
+
+            if execution_id:
+                query = query.filter(TaskORM.execution_id == execution_id)
+
+            outputs = query.order_by(OutputORM.timestamp.asc()).all()
+
+            return [
+                {
+                    "task_id": o.task_id,
+                    "task_type": o.task_type,
+                    "output": o.output,
+                    "timestamp": o.timestamp.isoformat() if o.timestamp else None,
+                }
+                for o in outputs
+            ]
+
+
     def validate_dag_id(self, dag_id: str) -> bool:
         if not dag_id:
             return False
