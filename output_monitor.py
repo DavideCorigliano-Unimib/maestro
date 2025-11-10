@@ -1,70 +1,88 @@
 #!/usr/bin/env python3
-import sqlite3
 import time
+import sqlite3
 import argparse
-from datetime import datetime
 from rich.console import Console
 from rich.table import Table
+from rich.live import Live
 
-DB_PATH = "maestro.db"
-REFRESH_INTERVAL = 1.0  # secondi
 
-def fetch_outputs(conn, dag_id=None, execution_id=None, last_seen=None):
-    cursor = conn.cursor()
-    query = "SELECT id, task_id, task_type, dag_id, execution_id, output, timestamp FROM outputs"
-    params = []
+def get_outputs(dag_id: str, execution_id: str, db_path="maestro.db"):
+    """
+    Legge tutti i record della tabella outputs per la DAG ed execution date.
+    Restituisce una lista di dizionari.
+    """
+    conn = sqlite3.connect(db_path)
+    conn.row_factory = sqlite3.Row
+    cur = conn.cursor()
+    cur.execute(
+        """
+        SELECT id, task_id, task_type, dag_id, execution_id, output, timestamp
+        FROM outputs
+        WHERE dag_id = ? AND execution_id = ?
+        ORDER BY timestamp ASC
+        """,
+        (dag_id, execution_id),
+    )
+    rows = [dict(r) for r in cur.fetchall()]
+    conn.close()
+    return rows
 
-    filters = []
-    if dag_id:
-        filters.append("dag_id = ?")
-        params.append(dag_id)
-    if execution_id:
-        filters.append("execution_id = ?")
-        params.append(execution_id)
-    if last_seen:
-        filters.append("timestamp > ?")
-        params.append(last_seen)
 
-    if filters:
-        query += " WHERE " + " AND ".join(filters)
+def build_table(rows):
+    """
+    Crea una tabella Rich per visualizzare i risultati.
+    """
+    table = Table(show_header=True, header_style="bold magenta")
+    table.add_column("id", style="dim", width=36)
+    table.add_column("task_id", style="cyan", width=10)
+    table.add_column("task_type", style="yellow", width=12)
+    table.add_column("dag_id", style="green", width=20)
+    table.add_column("execution_id", style="green", width=36)
+    table.add_column("output", style="white", overflow="fold")
+    table.add_column("timestamp", style="dim", width=26)
 
-    query += " ORDER BY timestamp ASC"
-    cursor.execute(query, params)
-    return cursor.fetchall()
+    for row in rows:
+        table.add_row(
+            row.get("id", ""),
+            row.get("task_id", ""),
+            row.get("task_type", ""),
+            row.get("dag_id", ""),
+            row.get("execution_id", ""),
+            row.get("output", ""),
+            row.get("timestamp", ""),
+        )
+
+    return table
+
 
 def main():
-    parser = argparse.ArgumentParser(description="Monitor live outputs from Maestro DAGs.")
-    parser.add_argument("--dag", help="Filter by DAG ID", required=False)
-    parser.add_argument("--execution", help="Filter by Execution ID", required=False)
+    parser = argparse.ArgumentParser(description="Monitor live outputs from maestro.db")
+    parser.add_argument("--dag", required=True, help="DAG ID to monitor")
+    parser.add_argument("--execution", required=True, help="Execution ID to monitor")
+    parser.add_argument("--db", default="maestro.db", help="Path to maestro database")
     args = parser.parse_args()
 
     console = Console()
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
+    console.rule(f"[bold cyan]🔍 Monitoring outputs from DAG {args.dag} (execution: {args.execution})[/bold cyan]")
 
-    console.print(f"[bold cyan]🔍 Monitoring outputs from DAG[/] [yellow]{args.dag or 'ALL'}[/] "
-                  f"(execution: [green]{args.execution or 'ALL'}[/])")
-    console.rule("[bold]Live Outputs[/bold]")
-
-    last_seen = None
-    seen_ids = set()
-
-    try:
+    with Live(refresh_per_second=2, console=console, transient=False) as live:
+        last_count = 0
         while True:
-            rows = fetch_outputs(conn, args.dag, args.execution, last_seen)
-            for row in rows:
-                if row["id"] in seen_ids:
-                    continue
-                seen_ids.add(row["id"])
-                ts = datetime.fromisoformat(row["timestamp"]) if row["timestamp"] else None
-                console.print(f"[dim]{ts.strftime('%H:%M:%S')}[/dim] "
-                              f"[bold]{row['task_type']}[/bold] ({row['task_id']}): {row['output']}")
-                last_seen = row["timestamp"]
-            time.sleep(REFRESH_INTERVAL)
-    except KeyboardInterrupt:
-        console.print("\n[bold red]Monitoring stopped by user.[/bold]")
-    finally:
-        conn.close()
+            try:
+                rows = get_outputs(args.dag, args.execution, db_path=args.db)
+                if len(rows) != last_count:
+                    table = build_table(rows)
+                    live.update(table)
+                    last_count = len(rows)
+                time.sleep(1)
+            except KeyboardInterrupt:
+                console.print("\n👋 Monitor terminated by user.")
+                break
+            except Exception as e:
+                console.print(f"[red]Error reading database:[/red] {e}")
+                time.sleep(2)
+
 
 if __name__ == "__main__":
     main()
