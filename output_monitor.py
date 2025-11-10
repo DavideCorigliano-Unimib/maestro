@@ -6,6 +6,10 @@ from rich.console import Console
 from rich.table import Table
 from rich.live import Live
 from rich.text import Text
+from pathlib import Path
+import time
+
+INPUT_FILE = Path("/tmp/maestro_monitor_input.txt")
 
 
 def get_outputs(dag_id: str, execution_id: str, db_path="maestro.db"):
@@ -77,21 +81,49 @@ def main():
     console.rule(f"[bold cyan]📡 Live Outputs (DAG: {args.dag})[/bold cyan]")
 
     with Live(refresh_per_second=2, console=console, transient=False) as live:
+
+        # Leggiamo dinamicamente i DAG da monitorare
+        if INPUT_FILE.exists():
+            with INPUT_FILE.open("r+") as f:
+                lines = f.readlines()
+                f.truncate(0)
+            for line in lines:
+                parts = line.strip().split(":")
+                if len(parts) == 2:
+                    dag_id, execution_id = parts
+                    if dag_id not in monitored_dags:
+                        console.print(f"\n🆕 New DAG detected: [bold cyan]{dag_id}[/] ({execution_id})")
+                        monitored_dags[dag_id] = execution_id
+
         last_count = 0
+
+
         while True:
-            try:
-                rows = get_outputs(args.dag, args.execution, db_path=args.db)
-                if len(rows) != last_count:
-                    table = build_table(rows)
-                    live.update(table)
-                    last_count = len(rows)
-                time.sleep(1)
-            except KeyboardInterrupt:
-                console.print("\n👋 Monitor terminated by user.")
-                break
-            except Exception as e:
-                console.print(f"[red]Error reading database:[/red] {e}")
-                time.sleep(2)
+            all_rows = []
+
+            # 🔄 Legge dinamicamente i nuovi DAG da monitorare (file condiviso)
+            if INPUT_FILE.exists():
+                with INPUT_FILE.open("r+") as f:
+                    lines = f.readlines()
+                    f.truncate(0)
+                for line in lines:
+                    parts = line.strip().split(":")
+                    if len(parts) == 2:
+                        new_dag, new_exec = parts
+                        if new_dag not in monitored_dags:
+                            console.print(f"\n🆕 New DAG detected: [bold cyan]{new_dag}[/] ({new_exec})")
+                            monitored_dags[new_dag] = new_exec
+
+            # 🔁 Ora interroga il DB per tutti i DAG monitorati
+            for dag_id, execution_id in monitored_dags.items():
+                rows = fetch_outputs(dag_id, execution_id)
+                all_rows.extend(rows)
+
+            # 🔧 Mostra tutti gli output insieme nella tabella
+            table = build_table(all_rows)
+            live.update(table)
+
+            time.sleep(2)
 
 
 if __name__ == "__main__":

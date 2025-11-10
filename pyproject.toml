@@ -21,6 +21,7 @@ dependencies = [
     "alembic>=1.12.0",
     "Pillow>=9.0.0",
     "apscheduler>=3.10.0",
+    "psutil"
     ]
 
 [project.scripts]
