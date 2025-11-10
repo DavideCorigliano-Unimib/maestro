@@ -5,6 +5,7 @@ import argparse
 from rich.console import Console
 from rich.table import Table
 from rich.live import Live
+from rich.text import Text
 
 
 def get_outputs(dag_id: str, execution_id: str, db_path="maestro.db"):
@@ -34,6 +35,7 @@ def build_table(rows):
     Crea una tabella Rich per visualizzare i risultati nel formato desiderato.
     Colonne: id, timestamp, dag_id, task_id, task_type, output
     """
+
     table = Table(show_header=True, header_style="bold magenta")
 
     table.add_column("id", style="dim", width=36)
@@ -52,6 +54,13 @@ def build_table(rows):
             row.get("task_type", ""),
             row.get("output", ""),
         )
+
+    # Aggiungiamo un piccolo spazio e un messaggio di chiusura
+    table.add_section()
+    table.add_row(
+        Text("💡 Press Ctrl+C to dismiss this console.", style="dim"),
+        "", "", "", "", "",
+    )
 
     return table
 
