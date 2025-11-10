@@ -31,26 +31,26 @@ def get_outputs(dag_id: str, execution_id: str, db_path="maestro.db"):
 
 def build_table(rows):
     """
-    Crea una tabella Rich per visualizzare i risultati.
+    Crea una tabella Rich per visualizzare i risultati nel formato desiderato.
+    Colonne: id, timestamp, dag_id, task_id, task_type, output
     """
     table = Table(show_header=True, header_style="bold magenta")
+
     table.add_column("id", style="dim", width=36)
-    table.add_column("task_id", style="cyan", width=10)
-    table.add_column("task_type", style="yellow", width=12)
+    table.add_column("timestamp", style="cyan", width=26)
     table.add_column("dag_id", style="green", width=20)
-    table.add_column("execution_id", style="green", width=36)
+    table.add_column("task_id", style="yellow", width=10)
+    table.add_column("task_type", style="bright_blue", width=12)
     table.add_column("output", style="white", overflow="fold")
-    table.add_column("timestamp", style="dim", width=26)
 
     for row in rows:
         table.add_row(
             row.get("id", ""),
+            row.get("timestamp", ""),
+            row.get("dag_id", ""),
             row.get("task_id", ""),
             row.get("task_type", ""),
-            row.get("dag_id", ""),
-            row.get("execution_id", ""),
             row.get("output", ""),
-            row.get("timestamp", ""),
         )
 
     return table
@@ -64,7 +64,8 @@ def main():
     args = parser.parse_args()
 
     console = Console()
-    console.rule(f"[bold cyan]🔍 Monitoring outputs from DAG {args.dag} (execution: {args.execution})[/bold cyan]")
+
+    console.rule(f"[bold cyan]📡 Live Outputs (DAG: {args.dag})[/bold cyan]")
 
     with Live(refresh_per_second=2, console=console, transient=False) as live:
         last_count = 0
