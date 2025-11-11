@@ -89,6 +89,34 @@ def run(
         console.print(f"[cyan]Execution ID:[/cyan] {response['execution_id']}")
         console.print(f"[cyan]Status:[/cyan] [yellow]{response['status']}[/yellow]")
         console.print()
+
+                # ─────────────────────────────────────────────────────────────
+        # 🚀 Auto-launch Maestro Output Monitor (Phase C integration)
+        # ─────────────────────────────────────────────────────────────
+        try:
+            from maestro.server.internals.monitor_manager import start_monitor_if_needed, notify_monitor
+            import shutil
+
+            console.print("\n📡 Checking for existing output monitor...", style="cyan")
+
+            # Controlla se abbiamo un terminale grafico
+            if shutil.which("gnome-terminal") or shutil.which("x-terminal-emulator") or shutil.which("konsole"):
+                started_new = start_monitor_if_needed()
+                if started_new:
+                    console.print("✅ Output monitor launched successfully!", style="green")
+                else:
+                    console.print("🟢 Reusing existing output monitor.", style="green")
+
+                notify_monitor(response["dag_id"], response["execution_id"])
+                console.print(f"📡 Streaming outputs for DAG '{response['dag_id']}' ({response['execution_id']})\n", style="cyan")
+            else:
+                console.print("⚠️  No graphical terminal found, skipping live monitor.", style="yellow")
+
+        except Exception as e:
+            console.print(f"⚠️  Unable to start or notify monitor: {e}", style="red")
+
+
+        console.print()
         console.print("[bold blue]Available commands:[/bold blue]")
         console.print(f"  • [bold]maestro status {response['dag_id']}[/bold] - Check DAG status")
         console.print(f"  • [bold]maestro log {response['dag_id']}[/bold] - View logs")
