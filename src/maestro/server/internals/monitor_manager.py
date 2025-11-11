@@ -9,6 +9,7 @@ from pathlib import Path
 MONITOR_FLAG = Path("/tmp/maestro_output_monitor.pid")
 MONITOR_INPUT = Path("/tmp/maestro_monitor_input.txt")
 
+
 def start_monitor_if_needed():
     """
     Avvia il monitor solo se non è già attivo.
@@ -21,40 +22,61 @@ def start_monitor_if_needed():
             if psutil.pid_exists(pid):
                 return False  # già attivo
         except Exception:
-            pass  # PID corrotto, ignora
+            pass
 
-    # 🔹 2️⃣ Costruisce il path assoluto di output_monitor.py nella root del progetto
-    # monitor_manager.py → src/maestro/server/internals/monitor_manager.py
-    # saliamo di 4 livelli: internals → server → maestro → src → root
-    monitor_script = Path(__file__).resolve().parents[4] / "output_monitor.py"
+    # 🔹 2️⃣ Determina il percorso corretto di output_monitor.py
+    project_root = Path(__file__).resolve().parents[4]  # torna fino alla root "maestro"
+    monitor_script = project_root / "output_monitor.py"
 
     if not monitor_script.exists():
         print(f"❌ ERRORE: impossibile trovare output_monitor.py in {monitor_script}")
-        print("Suggerimento: assicurati che il file esista nella root del progetto Maestro.")
         return False
 
-    # 🔹 3️⃣ Trova un terminale disponibile
-    terminal_cmd = shutil.which("x-terminal-emulator") or shutil.which("gnome-terminal")
+    # 🔹 3️⃣ Trova un terminale compatibile
+    terminal_cmd = (
+        shutil.which("konsole")
+        or shutil.which("gnome-terminal")
+        or shutil.which("x-terminal-emulator")
+        or shutil.which("xfce4-terminal")
+        or shutil.which("lxterminal")
+        or shutil.which("mate-terminal")
+    )
 
-    # 🔹 4️⃣ Avvia il terminale in modo che rimanga aperto
+    # 🔹 4️⃣ Avvia il monitor in un nuovo terminale che resta aperto
     if terminal_cmd:
-        process = subprocess.Popen([
-            terminal_cmd, "-e",
+        # Caso Konsole
+        if "konsole" in terminal_cmd:
+            process = subprocess.Popen([
+                terminal_cmd,
+                "-e",
+                f"bash -c 'python3 {monitor_script}; echo \"\\n[Press Ctrl+C to close]\"; exec bash'"
+            ], start_new_session=True)
 
-            # Vecchia versione con i glitch
-            # f"bash -c 'python3 {monitor_script}; echo \"\\n[Press Ctrl+C to close]\"; exec bash'"
+        # Caso Gnome / XFCE / LXTerminal
+        elif any(t in terminal_cmd for t in ["gnome", "xfce4", "lxterminal", "mate"]):
+            process = subprocess.Popen([
+                terminal_cmd,
+                "--",
+                "bash",
+                "-c",
+                f"python3 {monitor_script}; echo '\\n[Press Ctrl+C to close]'; exec bash"
+            ], start_new_session=True)
 
-            f"bash -c 'python3 {monitor_script}'"
-
-        ])
+        # Caso generico fallback
+        else:
+            process = subprocess.Popen([
+                "bash",
+                "-c",
+                f"python3 {monitor_script}; echo '\\n[Press Ctrl+C to close]'; exec bash"
+            ], start_new_session=True)
     else:
-        # fallback: esegui nel terminale corrente
+        # Nessun terminale disponibile → fallback headless
         process = subprocess.Popen(
             [sys.executable, str(monitor_script)],
             preexec_fn=os.setpgrp,
         )
 
-    # 🔹 5️⃣ Scrivi il PID
+    # 🔹 5️⃣ Registra il PID per future verifiche
     MONITOR_FLAG.write_text(str(process.pid))
     return True
 
