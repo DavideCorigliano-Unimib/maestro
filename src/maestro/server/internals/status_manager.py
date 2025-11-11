@@ -310,10 +310,33 @@ DOCKER_NOUNS = [
 class StatusManager:
 
     def __init__(self, db_path: str):
-        self.db_path = db_path
+        """
+        Inizializza il gestore di stato, assicurandosi che il percorso
+        del database sia assoluto e punti sempre alla root del progetto.
+        """
+        import os
+
+        # 🔹 Se il percorso è relativo, calcolalo rispetto alla root del progetto
+        if not os.path.isabs(db_path):
+            # Risali di 3 livelli (src/maestro/server/internals → root)
+            project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+            db_path = os.path.join(project_root, db_path)
+
+        # Normalizza il percorso assoluto
+        self.db_path = os.path.abspath(db_path)
+
+        # (Facoltativo) messaggio di debug — utile per sapere dove scrive davvero
+        print(f"[DEBUG] Using Maestro database at: {self.db_path}")
+
+        # 🔸 Ora crea engine e session factory
         self.engine = self._get_engine()
         self.Session = self._get_session_factory()
         self._initialize_tables_once()
+
+    def _get_engine(self):
+        """Crea l'engine SQLAlchemy puntando al file SQLite corretto."""
+        from sqlalchemy import create_engine
+        return create_engine(f"sqlite:///{self.db_path}")
 
     def _get_engine(self):
         return create_engine(f"sqlite:///{self.db_path}")

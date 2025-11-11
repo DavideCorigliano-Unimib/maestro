@@ -53,21 +53,35 @@ class DatabaseLogHandler(logging.Handler):
 
 
 class Orchestrator:
+
     def __init__(
         self,
         log_level: str = "INFO",
         status_manager: Optional[StatusManager] = None,
         db_path: Optional[str] = "maestro.db",
     ):
+        import os
+
+        # 🔹 Calcola la root del progetto (3 livelli sopra questo file)
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+
+        # 🔹 Se il percorso passato è relativo, risolvilo rispetto alla root
+        if db_path and not os.path.isabs(db_path):
+            db_path = os.path.join(project_root, db_path)
+
+        # 🔹 (Facoltativo) mostra un messaggio di debug per capire dove scrive
+        print(f"[DEBUG] Orchestrator using DB at: {os.path.abspath(db_path)}")
+
         self.task_registry = TaskRegistry()
         self.dag_loader = DAGLoader(self.task_registry)
         self.console = get_console()
+
+        # 🔹 Gestione StatusManager coerente
         if status_manager:
             self.status_manager = status_manager
-        elif db_path:
-            self.status_manager = StatusManager(db_path)
         else:
-            self.status_manager = StatusManager()
+            self.status_manager = StatusManager(db_path)
+
         self.executor_factory = ExecutorFactory()
         self._setup_logging(log_level)
 

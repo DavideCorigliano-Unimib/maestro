@@ -106,57 +106,43 @@ def print_logo():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI, db_path: Optional[str] = None):
+    """Initialize Maestro server lifecycle with a consistent DB path."""
     # Startup
     print_logo()  # Print the logo at startup
-    
+
     import os
-    # Use absolute path to ensure consistency
-    db_path = os.path.abspath(db_path or "maestro.db")
-    logger.info(f"[DEBUG] Initializing Maestro server with database: {db_path}") # Added debug log
+    from maestro.server.internals.status_manager import StatusManager
+    from maestro.server.internals.orchestrator import Orchestrator
+    from maestro.server.internals.scheduler_service import SchedulerService
+
+    # 🔹 Calcola la root del progetto in modo stabile (3 livelli sopra app.py)
+    project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+
+    # 🔹 Se il percorso passato è relativo o mancante, usiamo quello della root
+    if not db_path or not os.path.isabs(db_path):
+        db_path = os.path.join(project_root, "maestro.db")
+
+    db_path = os.path.abspath(db_path)
+    logger.info(f"[DEBUG] Initializing Maestro server with database: {db_path}")
+
+    # 🔹 Inizializza StatusManager e Orchestrator con path coerente
     status_manager = StatusManager(db_path)
     app.state.orchestrator = Orchestrator(log_level="INFO", status_manager=status_manager)
+
+    # 🔹 Inizializza lo SchedulerService con lo stesso DB
     scheduler_db_uri = f"sqlite:///{status_manager.db_path}"
     app.state.scheduler_service = SchedulerService(
         orchestrator=app.state.orchestrator,
         db_uri=scheduler_db_uri,
     )
     app.state.scheduler_service.start()
-    
-    # Ensure database tables are created
-    with app.state.orchestrator.status_manager as sm:
-        # This will trigger table creation if they don't exist
-        pass
-    
-    logger.info(f"Maestro server started with database: {db_path}")
-    
-    yield
 
-    
-    # Shutdown
-    logger.info("Maestro server shutting down")
-    if app.state.orchestrator:
-        # Stop all running DAGs before shutting down
-        try:
-            with app.state.orchestrator.status_manager as sm:
-                running_dags = sm.get_running_dags()
-                logger.info(f"Found {len(running_dags)} running DAGs to stop")
-                
-                for dag_info in running_dags:
-                    dag_id = dag_info["dag_id"]
-                    execution_id = dag_info["execution_id"]
-                    logger.info(f"Stopping DAG {dag_id} (execution: {execution_id})")
-                    
-                    # Cancel the DAG execution
-                    app.state.orchestrator.cancel_dag_execution(dag_id, execution_id)
-        except Exception as e:
-            logger.error(f"Error stopping running DAGs: {e}")
-        
-        # Shutdown executors
-        app.state.orchestrator.executor.shutdown(wait=True)
-        app.state.orchestrator.task_executor.shutdown(wait=True)
+    # 🔹 Lifespan context (shutdown)
+    try:
+        yield
+    finally:
         app.state.scheduler_service.shutdown()
-        # Dispose of the SQLAlchemy engine to close all connections
-        app.state.orchestrator.status_manager.engine.dispose()
+
 
 from maestro.server.api.v1.router import api_router as api_v1_router
 
