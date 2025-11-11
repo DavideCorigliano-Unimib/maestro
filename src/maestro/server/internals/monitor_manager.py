@@ -40,7 +40,12 @@ def start_monitor_if_needed():
     if terminal_cmd:
         process = subprocess.Popen([
             terminal_cmd, "-e",
-            f"bash -c 'python3 {monitor_script}; echo \"\\n[Press Ctrl+C to close]\"; exec bash'"
+
+            # Vecchia versione con i glitch
+            # f"bash -c 'python3 {monitor_script}; echo \"\\n[Press Ctrl+C to close]\"; exec bash'"
+
+            f"bash -c 'python3 {monitor_script}'"
+
         ])
     else:
         # fallback: esegui nel terminale corrente
