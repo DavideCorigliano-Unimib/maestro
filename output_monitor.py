@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import sys
 import time
 import sqlite3
 from pathlib import Path
@@ -47,10 +48,9 @@ def build_table(all_rows):
         id, timestamp, dag_id, task_id, task_type, output = row
         table.add_row(str(id), str(timestamp), dag_id, task_id, task_type, output)
 
-    # Aggiungiamo un piccolo spazio e un messaggio di chiusura
+    # Messaggio finale
     table.add_section()
     table.add_row(Text("💡 Press Ctrl+C to dismiss this console.", style="dim"), "", "", "", "", "")
-
     return table
 
 
@@ -65,7 +65,6 @@ def wait_for_new_dags(monitored_dags):
                     dag_id, execution_id = line.strip().split(":", 1)
                     if dag_id not in monitored_dags:
                         monitored_dags[dag_id] = execution_id
-                        console.print(f"\n🆕 New DAG detected: [bold cyan]{dag_id}[/] ({execution_id})")
     return monitored_dags
 
 
@@ -75,25 +74,29 @@ def main():
 
     monitored_dags = {}
 
-    with Live(refresh_per_second=2, console=console, transient=False) as live:
-        while True:
-            # 🔄 aggiorna DAG monitorati
-            monitored_dags = wait_for_new_dags(monitored_dags)
+    try:
+        with Live(refresh_per_second=2, console=console, transient=False) as live:
+            while True:
+                # Aggiorna DAG monitorati
+                monitored_dags = wait_for_new_dags(monitored_dags)
 
-            all_rows = []
+                all_rows = []
+                for dag_id, execution_id in monitored_dags.items():
+                    rows = fetch_outputs(dag_id, execution_id)
+                    all_rows.extend(rows)
 
-            # 🔁 legge gli output di tutti i DAG monitorati
-            for dag_id, execution_id in monitored_dags.items():
-                rows = fetch_outputs(dag_id, execution_id)
-                all_rows.extend(rows)
+                console.clear()  # 🔧 evita glitch grafici su resize
+                if all_rows:
+                    table = build_table(all_rows)
+                    live.update(table)
+                else:
+                    live.update(Text("⏳ Waiting for DAG outputs...", style="dim"))
 
-            if all_rows:
-                table = build_table(all_rows)
-                live.update(table)
-            else:
-                live.update(Text("⏳ Waiting for DAG outputs...", style="dim"))
+                time.sleep(2)
 
-            time.sleep(2)
+    except KeyboardInterrupt:
+        console.print("\n👋 Monitor terminated by user.", style="dim")
+        sys.exit(0)
 
 
 if __name__ == "__main__":
