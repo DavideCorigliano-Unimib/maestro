@@ -1,0 +1,113 @@
+dag:
+  id: parallel_groups_demo
+
+tasks:
+
+  # ------------------------
+  # GROUP 1
+  # ------------------------
+  - id: g1_t1
+    type: PythonTask
+    config: { code: "import time; time.sleep(3)" }
+
+  - id: g1_t2
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+  - id: g1_t3
+    type: PythonTask
+    config: { code: "import time; time.sleep(10)" }
+
+  - id: g1_t4
+    type: PythonTask
+    config: { code: "import time; time.sleep(3)" }
+
+  - id: g1_t5
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+  # ------------------------
+  # GROUP 2 depends on all group 1
+  # ------------------------
+  - id: g2_t1
+    upstream: [g1_t1, g1_t2, g1_t3, g1_t4, g1_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(3)" }
+
+  - id: g2_t2
+    upstream: [g1_t1, g1_t2, g1_t3, g1_t4, g1_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(10)" }
+
+  - id: g2_t3
+    upstream: [g1_t1, g1_t2, g1_t3, g1_t4, g1_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+  - id: g2_t4
+    upstream: [g1_t1, g1_t2, g1_t3, g1_t4, g1_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(10)" }
+
+  - id: g2_t5
+    upstream: [g1_t1, g1_t2, g1_t3, g1_t4, g1_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+  # ------------------------
+  # GROUP 3 depends on all group 2
+  # ------------------------
+  - id: g3_t1
+    upstream: [g2_t1, g2_t2, g2_t3, g2_t4, g2_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(3)" }
+
+  - id: g3_t2
+    upstream: [g2_t1, g2_t2, g2_t3, g2_t4, g2_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(10)" }
+
+  - id: g3_t3
+    upstream: [g2_t1, g2_t2, g2_t3, g2_t4, g2_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+  - id: g3_t4
+    upstream: [g2_t1, g2_t2, g2_t3, g2_t4, g2_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(10)" }
+
+  - id: g3_t5
+    upstream: [g2_t1, g2_t2, g2_t3, g2_t4, g2_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+  # ------------------------
+  # GROUP 4 depends on all group 3
+  # ------------------------
+  - id: g4_t1
+    upstream: [g3_t1, g3_t2, g3_t3, g3_t4, g3_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(3)" }
+
+  - id: g4_t2
+    upstream: [g3_t1, g3_t2, g3_t3, g3_t4, g3_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(10)" }
+
+  - id: g4_t3
+    upstream: [g3_t1, g3_t2, g3_t3, g3_t4, g3_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+  - id: g4_t4
+    upstream: [g3_t1, g3_t2, g3_t3, g3_t4, g3_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(10)" }
+
+  - id: g4_t5
+    upstream: [g3_t1, g3_t2, g3_t3, g3_t4, g3_t5]
+    type: PythonTask
+    config: { code: "import time; time.sleep(5)" }
+
+

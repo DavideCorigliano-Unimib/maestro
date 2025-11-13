@@ -1,0 +1,195 @@
+# start → fan-out (10 task) → merge → step-sequentiali finali (5 task)
+
+dag:
+  id: branching_complex_demo
+
+tasks:
+  # ----------------------
+  # START
+  # ----------------------
+  - id: start
+    type: PythonTask
+    config:
+      code: |
+        import time
+        print("Start")
+        time.sleep(3)
+
+  # ----------------------
+  # FAN-OUT (10 PARALLEL TASKS)
+  # ----------------------
+  - id: branch_1
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 1 running:", t)
+        time.sleep(t)
+
+  - id: branch_2
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 2 running:", t)
+        time.sleep(t)
+
+  - id: branch_3
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 3 running:", t)
+        time.sleep(t)
+
+  - id: branch_4
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 4 running:", t)
+        time.sleep(t)
+
+  - id: branch_5
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 5 running:", t)
+        time.sleep(t)
+
+  - id: branch_6
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 6 running:", t)
+        time.sleep(t)
+
+  - id: branch_7
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 7 running:", t)
+        time.sleep(t)
+
+  - id: branch_8
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 8 running:", t)
+        time.sleep(t)
+
+  - id: branch_9
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 9 running:", t)
+        time.sleep(t)
+
+  - id: branch_10
+    upstream: [start]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Branch 10 running:", t)
+        time.sleep(t)
+
+  # ----------------------
+  # MERGE
+  # ----------------------
+  - id: merge
+    upstream:
+      - branch_1
+      - branch_2
+      - branch_3
+      - branch_4
+      - branch_5
+      - branch_6
+      - branch_7
+      - branch_8
+      - branch_9
+      - branch_10
+    type: PythonTask
+    config:
+      code: |
+        import time
+        print("Merging...")
+        time.sleep(5)
+
+  # ----------------------
+  # FINAL SEQUENTIAL TASKS (5)
+  # ----------------------
+  - id: final_1
+    upstream: [merge]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Final step 1:", t)
+        time.sleep(t)
+
+  - id: final_2
+    upstream: [final_1]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Final step 2:", t)
+        time.sleep(t)
+
+  - id: final_3
+    upstream: [final_2]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Final step 3:", t)
+        time.sleep(t)
+
+  - id: final_4
+    upstream: [final_3]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Final step 4:", t)
+        time.sleep(t)
+
+  - id: final_5
+    upstream: [final_4]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3,5,10])
+        print("Final step 5:", t)
+        time.sleep(t)
+

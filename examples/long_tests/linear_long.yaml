@@ -1,0 +1,196 @@
+dag:
+  id: long_linear_demo
+
+tasks:
+  - id: step_01
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 01 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_02
+    upstream: [step_01]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 02 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_03
+    upstream: [step_02]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 03 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_04
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 04 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_05
+    upstream: [step_01]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 05 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_06
+    upstream: [step_02]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 06 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_07
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 07 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_08
+    upstream: [step_01]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 08 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_09
+    upstream: [step_02]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 09 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_10
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 01 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_11
+    upstream: [step_01]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 11 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_12
+    upstream: [step_02]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 12 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_13
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 13 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_14
+    upstream: [step_01]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 14 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_15
+    upstream: [step_02]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 15 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_16
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 16 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_17
+    upstream: [step_01]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 17 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_18
+    upstream: [step_02]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 18 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_19
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 19 for {t} seconds...")
+        time.sleep(t)
+
+  - id: step_20
+    upstream: [step_19]
+    type: PythonTask
+    config:
+      code: |
+        import time, random
+        t = random.choice([3, 5, 10])
+        print(f"Running step 20 for {t} seconds...")
+        time.sleep(t)
